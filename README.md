@@ -78,3 +78,35 @@ These packages were extracted from the
 2026-07-14 as a source snapshot. **Git history prior to 2026-07-14 lives in
 tatolab/streamlib** — this repo starts fresh and does not carry the pre-split
 commit history.
+
+## Running the package tests
+
+Each package's self-contained tests (`packages/network/tests/network_packet_serde_bytes_wire_format.rs`,
+`packages/vadr-vision/tests/reassembly_integration.rs`) build against a
+linked streamlib checkout. Packages whose schemas reference other
+packages (`mavlink`, `vadr-vision` → `@tatolab/network`; `vadr-vision` →
+`@tatolab/jpeg`) additionally need a registry for schema resolution,
+because sibling-directory resolution is not a thing — schemas resolve by
+version from the link checkout's `packages/` tree or a registry, and
+`@tatolab/network` no longer lives in the streamlib checkout.
+
+The local dev-registry flow (no hosting required):
+
+```bash
+# 1. Emit a registry tree from a streamlib checkout (core, jpeg, …):
+cd <streamlib-checkout>
+cargo run -p xtask -- static-registry emit --out /tmp/dev-registry
+
+# 2. Publish this repo's packages into the same tree:
+export STREAMLIB_REGISTRY_URL="file:///tmp/dev-registry"
+cd <this-repo>/packages/network && streamlib pkg publish
+
+# 3. Link + test any package:
+cd ../mavlink
+streamlib link --engine <streamlib-checkout>
+STREAMLIB_REGISTRY_URL="file:///tmp/dev-registry" cargo test
+```
+
+`legacy-tests/` holds inherited test files that predate the engine-free
+conversion and need a rewrite against the module-loading flow before
+they can run again — see `legacy-tests/README.md`.
