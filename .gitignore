@@ -1,0 +1,31 @@
+# Rust
+target/
+
+# Nested package lockfiles stay untracked (packages are standalone
+# workspace roots; a resolved lockfile is environment-specific).
+Cargo.lock
+
+# streamlib link / add artifacts
+streamlib_modules/
+.streamlib/
+*.slpkg
+
+# Cargo `[patch]` scratch a `streamlib link` may drop
+.cargo/config.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+*.egg-info/
+
+# uv
+uv.lock
+
+# OS / IDE
+.DS_Store
+*.swp
+*.swo
+.idea/

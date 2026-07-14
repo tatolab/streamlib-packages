@@ -1,0 +1,43 @@
+name: CI
+
+# Package-authoring gate for the domain packages in this repo.
+#
+# Why this gate is lint-only (and not `cargo check`):
+#
+# These packages resolve their SDK crates (`streamlib-plugin-sdk`,
+# `streamlib-macros`, `streamlib-plugin-abi`, `streamlib-jtd-codegen`) *by
+# version*, but that SDK is not published to crates.io yet — a source build
+# needs a local streamlib checkout wired in via `streamlib link --engine`
+# (whole-tree `[patch.crates-io]`). On top of that, `mavlink` and
+# `vadr-vision` import schemas from OTHER packages (`@tatolab/network`,
+# `@tatolab/jpeg`, `@tatolab/core`) that their build.rs codegen resolves from
+# the linked checkout's `packages/` tree or a `.slpkg` registry — neither of
+# which exists in a bare CI runner. So a real `cargo check` here would require
+# cloning + building streamlib in CI, which (a) is heavy and (b) couples this
+# repo's green/red to streamlib's HEAD buildability — a bad property for a
+# gate. Rather than ship a job that fakes green by ignoring those failures,
+# CI runs the self-contained package-authoring lints that ARE real without a
+# streamlib checkout, and the source build is verified locally (see README →
+# "Building / checking locally").
+#
+# What the lint gate covers (see scripts/check-packages.sh):
+#   - schema YAMLs carry no top-level `version:` key
+#   - no legacy reverse-DNS schema literals (com.tatolab.* / com.streamlib.*)
+#   - no link-time `inventory::submit!(FactoryRegistration ...)`
+#   - Cargo.toml `[package].version` == streamlib.yaml `package.version`
+#   - every Rust source carries the SPDX BUSL-1.1 header
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  package-authoring-lint:
+    name: package-authoring lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run package-authoring gate
+        run: bash scripts/check-packages.sh
