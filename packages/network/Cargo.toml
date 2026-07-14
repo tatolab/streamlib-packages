@@ -36,4 +36,8 @@ socket2 = "0.5"
 libc = "0.2.177"
 tracing = { version = "0.1.41", features = ["release_max_level_debug"] }
 
+[dev-dependencies]
+# The wire-format test decodes NetworkPacket from msgpack directly.
+rmp-serde = "1.3"
+
 [workspace]

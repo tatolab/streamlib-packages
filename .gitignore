@@ -11,7 +11,7 @@ streamlib_modules/
 *.slpkg
 
 # Cargo `[patch]` scratch a `streamlib link` may drop
-.cargo/config.toml
+**/.cargo/config.toml
 
 # Python
 __pycache__/
